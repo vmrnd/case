@@ -28,7 +28,7 @@ It prints in three parts, following the Bee Write Back arrangement:
 
 Details: a 12 × 6 mm opening in the divider for the keyboard cable, a
 **Ø56.4 × 1.6 mm seat** for an adhesive MagSafe ring, and a bay sized for an
-iPhone 13 (147.4 × 72.2 × 7.65 mm). Four **M2.5 × 12 mm button-head** screws
+iPhone 13 (147.4 × 72.2 × 7.65 mm). Four **M3 × 12 mm button-head** screws
 hold the faceplate down.
 
 ```sh

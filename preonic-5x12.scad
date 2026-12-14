@@ -69,12 +69,12 @@ groove_depth  = 5;
 riser_w       = 12;
 
 /* [Screws] */
-screw_pilot = 2.2;
-screw_d     = 2.8;
-head_d      = 6.0;
+screw_pilot = 2.5;    // M3 self-tapping in PLA
+screw_d     = 3.4;    // M3 clearance
+head_d      = 6.0;    // fits an M3 button head (5.7 mm)
 counterbore = 2.0;
 screw_inset = 12;
-boss_d      = 6.5;
+boss_d      = 7.0;    // ~2.25 mm wall around M3
 
 /* [Export] */
 part = "assembled";  // [assembled, base, plate, face]
