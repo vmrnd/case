@@ -14,7 +14,7 @@ This is a workspace for building out case options — top and bottom shells, arm
 | `full-top.stl` · `full-bottom.stl` | Larger (full-size) top and bottom shells |
 | `anti-rollback-arm.stl` | Small anti-rollback arm |
 | `basic.scad` | OpenSCAD source that stretches `basic-bottom.stl` in X/Y and cuts a USB-C opening |
-| `preonic-5x12.scad` | OpenSCAD source for a 5×12 (60-key) case in two parts (base + faceplate): switch cutouts, USB-C slot, recessed phone bay, cable route |
+| `preonic-5x12.scad` | OpenSCAD source for a 5×12 (60-key) case in three parts — base, keyboard plate, phone faceplate — with a cable route from the keyboard to the phone |
 
 ## Resizing with OpenSCAD
 
@@ -31,3 +31,19 @@ openscad -o out.stl basic.scad
 ```
 
 Keep `basic-bottom.stl` alongside the `.scad` — it is imported by the script.
+
+## 5×12 case with phone bay
+
+`preonic-5x12.scad` is generated rather than stretched, and follows the Bee
+Write Back arrangement: a base tray, a keyboard plate that drops into its
+front, and a faceplate over the rear half that holds the phone.
+
+```sh
+openscad -D 'part="base"'  -o base.stl  preonic-5x12.scad
+openscad -D 'part="plate"' -o plate.stl preonic-5x12.scad
+openscad -D 'part="face"'  -o face.stl  preonic-5x12.scad
+```
+
+Leave `part` at `assembled` to preview the three together. The phone is
+`phone_w` × `phone_h` × `phone_t`; the faceplate's window overlaps its edges by
+`phone_lip` so the screen is held in once the screws are in.

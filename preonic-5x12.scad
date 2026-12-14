@@ -1,103 +1,88 @@
 // preonic-5x12.scad
 // ---------------------------------------------------------------------------
-// A 5 x 12 ortholinear case — 60 keys, Preonic footprint — with an optional
-// bay behind the keyboard that the phone drops into flat.
+// A 5 x 12 ortholinear case — 60 keys — arranged like the Bee Write Back:
+// three printed parts.
 //
-// Layout follows the Bee Write Back base (reference/bee-write-back-cad):
-// components sit in recessed pockets rather than on top of the case, so the
-// keyboard and the phone share one flat deck. The phone lies face-up in the
-// bay, sunk to just below the deck surface.
+//   base   full-footprint tray; the phone rests on its floor
+//   plate  keyboard top: full-width panel with the 60 switch cutouts, dropped
+//          into the front of the tray (it is the front half's top surface)
+//   face   faceplate over the rear (phone) half only, with a window that
+//          overlaps the phone's edges so it is held in, plus the cable groove
 //
-// Built from scratch (the STLs in this repo are not 4x12: they contain no
-// switch cutouts and are 194 x 92.6 mm, which is 10 columns at 19.05 mm
-// pitch, not 12 — 12 columns need 228.6 mm). The case prints in two parts,
-// like the Bee Write Back base/faceplate: a base tray that everything sits
-// in, and a faceplate carrying the switch plate and the phone window, joined
-// with four M2.5 screws.
+// The face is a separate half, as in the reference: the keyboard's top is the
+// plate, not the lid.
 //
-// Export the halves separately:
-//   openscad -D 'part="base"' -o base.stl preonic-5x12.scad
-//   openscad -D 'part="face"' -o face.stl preonic-5x12.scad
-// Drop "part" to preview the two halves assembled.
+// The phone cable leaves the keyboard at the plate's back edge, rises through
+// the notch there, runs along the face's front rim and up the right-hand side
+// into the phone's port.
 //
-// The USB-C opening matches basic.scad: 9.5 mm wide, 9 mm high, in the back
-// (+Y) wall. From there the keyboard cable rises through the deck and runs
-// in an open groove to the right-hand side of the phone bay, so a short cable
-// plugs straight into the phone's port while it sits in the pocket.
-//
-// Command line:
-//   openscad -o preonic-5x12.stl preonic-5x12.scad
+// Overall 238.6 x 196.45 x 18.4 mm. Export the parts separately:
+//   openscad -D 'part="base"'  -o base.stl  preonic-5x12.scad
+//   openscad -D 'part="plate"' -o plate.stl preonic-5x12.scad
+//   openscad -D 'part="face"'  -o face.stl  preonic-5x12.scad
 // ---------------------------------------------------------------------------
 
 $fn = 64;
 
 /* [Layout] */
-cols        = 12;      // [1:1:16]
-rows        = 5;       // [1:1:8]
-pitch       = 19.05;   // 1u = 19.05 mm (MX)
-switch_hole = 14.0;    // MX cutout is 14 x 14
-switch_r    = 0.8;     // corner radius of the cutout
+cols        = 12;
+rows        = 5;
+pitch       = 19.05;
+switch_hole = 14.0;
+switch_r    = 0.8;
 
 /* [Case] */
-bezel     = 5;         // margin around the key area
-wall      = 3;         // wall thickness
-floor_th  = 3;         // floor thickness
-wall_h    = 18.4;      // total height (matches basic-bottom.stl)
-plate_th  = 1.5;       // switch plate = top surface
-corner_r  = 6;         // outer corner radius
-
-/* [USB-C opening] */
-usb_cutout = true;
-usb_w      = 9.5;      // width, from basic.scad
-usb_h      = 9;        // effective height, from basic.scad
-usb_z      = 5;        // centre height above the floor
-
-/* [Cable route] */
-cable_channel = true;   // groove from the keyboard's USB to the phone
-groove_w      = 5;      // channel width (fits a ~3-4 mm cable)
-groove_depth  = 5;      // cut down from the deck surface
-riser_w       = 12;     // opening above the keyboard's USB port
-
-/* [Split] */
-part        = "assembled";  // [assembled, base, face]
-screw_pilot = 2.2;           // M2.5 self-tapping
-screw_d     = 2.8;           // clearance in the faceplate
-head_d      = 6.0;           // counterbore
-counterbore = 2.0;
-screw_inset = 12;            // from the pocket edge
+bezel     = 5;
+wall      = 3;
+floor_th  = 3;
+base_h    = 12;     // tray rim = floor + phone thickness
+top_h     = 18.4;   // overall height
+plate_th  = 1.5;    // keyboard plate
+skirt_h   = 3;      // registration skirt on plate and face
+skirt_t   = 3;
+clear     = 0.3;    // skirt clearance
+corner_r  = 6;
 
 /* [Phone bay] */
-phone_bay   = true;
-phone_w     = 160;     // across the case, landscape
-phone_h     = 78;      // front to back
-phone_t     = 9;       // thickness; set to phone + case
-bay_clear   = 0.6;     // clearance per side
-bay_edge    = 6;       // deck around the pocket
-phone_lip   = 1.5;     // faceplate overlap that retains the phone
-cable_slot  = false;   // optional notch through the back of the bay
-slot_w      = 14;
+phone_w    = 160;
+phone_h    = 78;
+phone_t    = 9;
+bay_clear  = 0.6;   // per side
+bay_edge   = 6;     // frame around the window
+phone_lip  = 1.5;   // faceplate overlap holding the phone
 
-case_w = cols * pitch + 2 * bezel;
-case_d = rows * pitch + 2 * bezel;
+/* [Cable route] */
+cable_channel = true;
+groove_w      = 5;
+groove_depth  = 5;
+riser_w       = 12;
 
-// Deck behind the keyboard and the pocket cut into it.
-bay_d        = phone_h + 2 * (bay_clear + bay_edge);
-pocket_w     = phone_w + 2 * bay_clear;
-pocket_d     = phone_h + 2 * bay_clear;
-// Phone face sits phone_lip below the deck, so the faceplate lip can overlap
-// its edges and hold it in.
-pocket_floor = wall_h - phone_t - phone_lip;
+/* [Screws] */
+screw_pilot = 2.2;
+screw_d     = 2.8;
+head_d      = 6.0;
+counterbore = 2.0;
+screw_inset = 12;
+boss_d      = 6.5;
 
-usb_depth = wall + 2;
+/* [Export] */
+part = "assembled";  // [assembled, base, plate, face]
 
-// The split runs at the pocket floor, so the phone rests on the base and the
-// faceplate's window walls surround it.
-split_z = pocket_floor;
+W        = cols * pitch + 2 * bezel;
+key_d    = rows * pitch + 2 * bezel;
+bay_d    = phone_h + 2 * (bay_clear + bay_edge);
+D        = key_d + bay_d;
+bay_front = D / 2 - bay_d;         // y where the bay starts
+bay_cy    = D / 2 - bay_d / 2;     // bay centre
+key_cy    = -D / 2 + key_d / 2;    // keyboard centre
+
+pocket_w = phone_w + 2 * bay_clear;
+pocket_d = phone_h + 2 * bay_clear;
+
+skirt_w = W - 2 * (wall + clear);
+r_skirt = max(corner_r - wall - clear, 0.5);
 
 big = 1000;
-
-if (phone_w + 2 * bay_clear > case_w - 2 * wall)
-    echo("WARNING: the phone is wider than the case");
 
 // Rounded rectangular block, centred on X/Y, sitting on z = z0.
 module rounded_prism(w, d, h, r, z0 = 0) {
@@ -114,163 +99,146 @@ module rounded_square(s, r, h = 1) {
             translate([x, y, 0]) cylinder(r = r, h = h);
 }
 
-// One child per key, centred on the origin.
+// One child per key, centred on the key grid.
 module key_positions() {
     for (c = [0 : cols - 1], r = [0 : rows - 1])
         translate([(c - (cols - 1) / 2) * pitch,
-                   (r - (rows - 1) / 2) * pitch, 0])
+                   key_cy + (r - (rows - 1) / 2) * pitch, 0])
             children();
 }
 
-module switches() {
-    key_positions()
-        translate([0, 0, wall_h - plate_th])
-            rounded_square(switch_hole, switch_r, plate_th + 0.5);
-}
-
-// The keyboard tray: hollow, with the switches cut through the top plate.
-module case_body() {
-    difference() {
-        rounded_prism(case_w, case_d, wall_h, corner_r);
-
-        // cavity, leaving floor_th at the bottom and plate_th at the top
-        translate([0, 0, floor_th])
-            rounded_prism(case_w - 2 * wall, case_d - 2 * wall,
-                          wall_h - plate_th - floor_th + 0.05,
-                          max(corner_r - wall, 0.5));
-
-        switches();
-    }
-}
-
-// The deck behind the keyboard, before the bay is cut into it. Square rear
-// corners; only the front corners of the case are rounded.
-module bay_body() {
-    translate([-case_w / 2, case_d / 2, 0])
-        cube([case_w, bay_d, wall_h]);
-}
-
-// Pocket for the phone: straight sides up to the faceplate lip, then a taper
-// that narrows over the phone's edges so the faceplate retains it.
-module phone_pocket() {
-    cz  = case_d / 2 + bay_d / 2;
-    rim = wall_h - phone_lip;
-
-    translate([0, cz, pocket_floor])
-        rounded_prism(pocket_w, pocket_d, rim - pocket_floor + 0.05, 3);
-
-    hull() {
-        translate([0, cz, rim])
-            rounded_prism(pocket_w, pocket_d, 0.01, 3);
-        translate([0, cz, wall_h + 0.5])
-            rounded_prism(pocket_w - 2 * phone_lip, pocket_d - 2 * phone_lip,
-                          0.01, max(3 - phone_lip, 0.5));
-    }
-}
-
-// Notch through the back wall of the bay, for a charging cable.
-module cable_slot_cut() {
-    translate([-slot_w / 2,
-               case_d / 2 + bay_d - bay_edge - bay_clear - 1,
-               pocket_floor - 1])
-        cube([slot_w, bay_edge + bay_clear + 2, wall_h - pocket_floor + 2]);
-}
-
-// USB-C opening in the keyboard's back wall.
-module usb_slot() {
-    translate([0, case_d / 2 + usb_depth / 2 - wall, usb_z])
-        cube([usb_w, usb_depth, usb_h], center = true);
-}
-
-// Route for the keyboard cable: a riser from the USB port up through the
-// deck's front rim, then a groove along the rim and up the right-hand side
-// of the bay, ending at the phone's right edge so the plug reaches the port.
-module cable_channel_cuts() {
-    rim_y  = case_d / 2 + (bay_edge + bay_clear) / 2;  // centre of the front rim
-    side_x = pocket_w / 2 + 1 + groove_w / 2;          // clear of the pocket
-    mid_y  = case_d / 2 + bay_d / 2;                   // along the phone's edge
-    z0     = wall_h - groove_depth;
-
-    // Riser: opens the keyboard's USB through the top of the deck's front rim.
-    translate([-riser_w / 2, case_d / 2 - wall - 1, 0])
-        cube([riser_w, wall + (bay_edge + bay_clear) / 2 + 2, wall_h + 1]);
-
-    // Along the front rim, from the riser to the right-hand side.
-    translate([0, rim_y - groove_w / 2, z0])
-        cube([side_x, groove_w, groove_depth + 1]);
-
-    // Up the right-hand side of the bay.
-    translate([side_x - groove_w / 2, rim_y - groove_w / 2, z0])
-        cube([groove_w, mid_y - rim_y + groove_w / 2, groove_depth + 1]);
-
-    // Into the pocket, at the middle of the phone's right edge.
-    translate([pocket_w / 2 - 1, mid_y - groove_w / 2, z0])
-        cube([side_x - pocket_w / 2 + 1, groove_w, groove_depth + 1]);
-}
-
-module full_case() {
-    difference() {
-        union() {
-            case_body();
-            if (phone_bay) bay_body();
+// Ring of thickness t, centred on (x0, y0), sitting on z = z0.
+module ring(w, d, h, r, t, x0, y0, z0) {
+    translate([x0, y0, z0])
+        difference() {
+            rounded_prism(w, d, h, r);
+            translate([0, 0, -1])
+                rounded_prism(w - 2 * t, d - 2 * t, h + 2, max(r - t, 0.5));
         }
-
-        if (usb_cutout) usb_slot();
-        if (phone_bay) {
-            phone_pocket();
-            if (cable_slot) cable_slot_cut();
-            if (cable_channel) cable_channel_cuts();
-        }
-    }
 }
-
-// --- Base / faceplate split ------------------------------------------------
 
 screw_x  = pocket_w / 2 + screw_inset;
-screw_y1 = case_d / 2 + screw_inset;
-screw_y2 = case_d / 2 + bay_d - screw_inset;
+screw_y1 = bay_front + screw_inset;
+screw_y2 = D / 2 - screw_inset;
 
 module screw_xy() {
     for (x = [-screw_x, screw_x], y = [screw_y1, screw_y2])
         translate([x, y, 0]) children();
 }
 
-// The base: everything below the pocket floor, with pilot holes drilled down
-// into the solid deck.
+// --- base ------------------------------------------------------------------
+
 module base_part() {
     difference() {
-        intersection() {
-            full_case();
-            translate([-big / 2, -big / 2, -big])
-                cube([big, big, split_z + big]);
+        union() {
+            // outer tray, hollowed
+            difference() {
+                rounded_prism(W, D, base_h, corner_r);
+                translate([0, 0, floor_th])
+                    rounded_prism(W - 2 * wall, D - 2 * wall,
+                                  base_h - floor_th + 1, corner_r - wall);
+            }
+            // screw bosses standing on the floor
+            screw_xy()
+                translate([0, 0, floor_th])
+                    cylinder(d = boss_d, h = base_h - floor_th);
         }
+        // pilot holes
         screw_xy()
-            translate([0, 0, 1])
-                cylinder(d = screw_pilot, h = split_z - 1);
+            translate([0, 0, base_h - 8])
+                cylinder(d = screw_pilot, h = 9);
     }
 }
 
-// The faceplate: everything above the pocket floor, with clearance holes and
-// counterbores for the screws.
+// --- keyboard plate --------------------------------------------------------
+
+module plate_part() {
+    difference() {
+        union() {
+            // top panel, full width
+            translate([0, key_cy, base_h])
+                rounded_prism(W, key_d, plate_th, corner_r);
+            // registration skirt into the tray
+            ring(W - 2 * (wall + clear), key_d - 2 * (wall + clear),
+                 skirt_h, r_skirt, skirt_t, 0, key_cy, base_h - skirt_h);
+        }
+        // switch openings
+        key_positions()
+            translate([0, 0, base_h - 0.5])
+                rounded_square(switch_hole, switch_r, plate_th + 1);
+        // notch in the back edge: the keyboard cable comes up here
+        translate([-riser_w / 2, 0, base_h - 1])
+            cube([riser_w, bay_front + 2, plate_th + 2]);
+    }
+}
+
+// --- faceplate -------------------------------------------------------------
+
+// Phone window: clearance at the underside, then a 45 degree ring that
+// overlaps the phone's edges, then a straight opening.
+module phone_window() {
+    hull() {
+        translate([0, bay_cy, base_h])
+            rounded_prism(pocket_w, pocket_d, 0.01, 3);
+        translate([0, bay_cy, base_h + phone_lip])
+            rounded_prism(pocket_w - 2 * phone_lip, pocket_d - 2 * phone_lip,
+                          0.01, max(3 - phone_lip, 0.5));
+    }
+    translate([0, bay_cy, base_h + phone_lip])
+        rounded_prism(pocket_w - 2 * phone_lip, pocket_d - 2 * phone_lip,
+                      5.5, max(3 - phone_lip, 0.5));
+}
+
+// Groove carrying the keyboard cable to the phone's right edge.
+module cable_groove() {
+    rim_y  = bay_front + (bay_edge + bay_clear) / 2;
+    side_x = pocket_w / 2 + 1 + groove_w / 2;
+    z0     = top_h - groove_depth;
+
+    // opens the face's front edge so the cable enters from the plate
+    translate([-groove_w / 2, bay_front - 1, z0])
+        cube([groove_w, rim_y - bay_front + 1, groove_depth + 1]);
+    // along the front rim
+    translate([0, rim_y - groove_w / 2, z0])
+        cube([side_x, groove_w, groove_depth + 1]);
+    // up the right-hand side
+    translate([side_x - groove_w / 2, rim_y - groove_w / 2, z0])
+        cube([groove_w, bay_cy - rim_y + groove_w / 2, groove_depth + 1]);
+    // into the window at the phone's right edge
+    translate([pocket_w / 2 - 1, bay_cy - groove_w / 2, z0])
+        cube([side_x - pocket_w / 2 + 1, groove_w, groove_depth + 1]);
+}
+
 module face_part() {
     difference() {
-        intersection() {
-            full_case();
-            translate([-big / 2, -big / 2, split_z])
-                cube([big, big, big]);
+        union() {
+            intersection() {
+                translate([0, bay_cy, base_h])
+                    rounded_prism(W, bay_d, top_h - base_h, corner_r);
+                translate([-big / 2, bay_front, -big])
+                    cube([big, big, 2 * big]);
+            }
+            ring(W - 2 * (wall + clear), bay_d - 2 * (wall + clear),
+                 skirt_h, r_skirt, skirt_t, 0, bay_cy, base_h - skirt_h);
         }
+        phone_window();
+        if (cable_channel) cable_groove();
         screw_xy() {
-            translate([0, 0, split_z - 1])
-                cylinder(d = screw_d, h = wall_h - split_z + 3);
-            translate([0, 0, wall_h - counterbore])
+            translate([0, 0, base_h - 1])
+                cylinder(d = screw_d, h = top_h - base_h + 3);
+            translate([0, 0, top_h - counterbore])
                 cylinder(d = head_d, h = counterbore + 1);
         }
     }
 }
 
+// --- output ----------------------------------------------------------------
+
 if (part == "base") base_part();
+else if (part == "plate") plate_part();
 else if (part == "face") face_part();
 else {
     base_part();
+    plate_part();
     face_part();
 }
