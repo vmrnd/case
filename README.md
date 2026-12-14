@@ -1,6 +1,8 @@
 # Case
 
-3D-printable case parts plus an OpenSCAD script for resizing the bottom shell.
+3D-printable cases for **Planck-style** (ortholinear 4×12) keyboards.
+
+This is a workspace for building out case options — top and bottom shells, arms and other small parts — around a shared bottom shell. Nothing is redrawn from scratch: the shells are reused and stretched to fit, and `basic.scad` handles resizing the bottom shell.
 
 ## Files
 
