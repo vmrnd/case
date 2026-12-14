@@ -1,16 +1,21 @@
 // preonic-5x12.scad
 // ---------------------------------------------------------------------------
 // A 5 x 12 ortholinear case — 60 keys, Preonic footprint — with an optional
-// fixed-angle phone rest behind the keyboard.
+// bay behind the keyboard that the phone drops into flat.
+//
+// Layout follows the Bee Write Back base (reference/bee-write-back-cad):
+// components sit in recessed pockets rather than on top of the case, so the
+// keyboard and the phone share one flat deck. The phone lies face-up in the
+// bay, sunk to just below the deck surface.
 //
 // Built from scratch (the STLs in this repo are not 4x12: they contain no
 // switch cutouts and are 194 x 92.6 mm, which is 10 columns at 19.05 mm
-// pitch, not 12 — 12 columns need 228.6 mm). The case is a one-piece tray:
-// hollow walls with the switch plate printed as the top surface.
+// pitch, not 12 — 12 columns need 228.6 mm). The case is a one-piece print:
+// hollow keyboard tray plus a solid deck behind it with the bay cut in.
 //
 // The USB-C opening matches basic.scad: 9.5 mm wide, 9 mm high, in the back
-// (+Y) wall. With the phone rest fitted the opening continues as a tunnel
-// under the rest so the cable still exits at the back.
+// (+Y) wall. With the bay fitted the opening continues as a tunnel under the
+// bay floor, so the keyboard cable still exits at the back.
 //
 // Command line:
 //   openscad -o preonic-5x12.stl preonic-5x12.scad
@@ -39,31 +44,30 @@ usb_w      = 9.5;      // width, from basic.scad
 usb_h      = 9;        // effective height, from basic.scad
 usb_z      = 5;        // centre height above the floor
 
-/* [Phone rest] */
-phone_rest  = true;
+/* [Phone bay] */
+phone_bay   = true;
 phone_w     = 160;     // across the case, landscape
-phone_h     = 78;      // up the slope
-phone_t     = 9;       // thickness; the lip is sized from this
-rest_angle  = 30;      // degrees above horizontal
-rest_lip_t  = 5;       // lip thickness (front-to-back)
-rest_margin = 4;       // extra slope beyond the top of the phone
-cable_notch = true;    // slot in the lip for a charging cable
-notch_w     = 14;
+phone_h     = 78;      // front to back
+phone_t     = 9;       // thickness; set to phone + case
+bay_clear   = 0.6;     // clearance per side
+bay_edge    = 6;       // deck around the pocket
+bay_proud   = 1.5;     // how far the phone sits above the deck
+bay_chamfer = 1.2;     // lead-in at the pocket rim
+cable_slot  = true;    // notch through the back of the bay
+slot_w      = 14;
 
 case_w = cols * pitch + 2 * bezel;
 case_d = rows * pitch + 2 * bezel;
 
-// Distance along the slope: lip + phone + a little spare at the top.
-rest_run  = (rest_lip_t + phone_h + rest_margin) * cos(rest_angle);
-rest_rise = (rest_lip_t + phone_h + rest_margin) * sin(rest_angle);
+// Deck behind the keyboard and the pocket cut into it.
+bay_d        = phone_h + 2 * (bay_clear + bay_edge);
+pocket_w     = phone_w + 2 * bay_clear;
+pocket_d     = phone_h + 2 * bay_clear;
+pocket_floor = wall_h - (phone_t - bay_proud);
 
-// Lip stands this far above the floor; it ends up ~phone_t above the slope
-// at the point where the phone's bottom edge sits.
-lip_h = wall_h + phone_t + 3;
+usb_depth = phone_bay ? bay_d + wall + 2 : wall + 2;
 
-usb_depth = phone_rest ? rest_run + wall + 2 : wall + 2;
-
-if (phone_w + 2 * wall > case_w)
+if (phone_w + 2 * bay_clear > case_w - 2 * wall)
     echo("WARNING: the phone is wider than the case");
 
 // Rounded rectangular block, centred on X/Y, sitting on z = z0.
@@ -95,7 +99,7 @@ module switches() {
             rounded_square(switch_hole, switch_r, plate_th + 0.5);
 }
 
-// The tray: hollow, with the switches cut through the top plate.
+// The keyboard tray: hollow, with the switches cut through the top plate.
 module case_body() {
     difference() {
         rounded_prism(case_w, case_d, wall_h, corner_r);
@@ -110,30 +114,33 @@ module case_body() {
     }
 }
 
-// The phone rest: a wedge behind the case whose top face is the slope, plus
-// a lip along the low edge that stops the phone sliding towards the keys.
-module phone_rest_body() {
-    translate([0, case_d / 2, 0]) {
-        // Slope, from the top of the back wall up to rest_rise.
-        hull() {
-            translate([-case_w / 2, 0, 0])
-                cube([case_w, 0.01, wall_h]);
-            translate([-case_w / 2, rest_run, 0])
-                cube([case_w, 0.01, wall_h + rest_rise]);
-        }
-        // Lip. Its back face is where the phone's bottom edge sits.
-        translate([-case_w / 2, 0, 0])
-            cube([case_w, rest_lip_t, lip_h]);
-    }
+// The deck behind the keyboard, before the bay is cut into it. Square rear
+// corners; only the front corners of the case are rounded.
+module bay_body() {
+    translate([-case_w / 2, case_d / 2, 0])
+        cube([case_w, bay_d, wall_h]);
 }
 
-// Slot through the lip so a cable can reach the phone's port.
-module cable_notch_cut() {
-    translate([-notch_w / 2, case_d / 2 - 1, wall_h - 2])
-        cube([notch_w, rest_lip_t + 2, lip_h + 2]);
+// Pocket for the phone: sunk so the face sits bay_proud above the deck, with
+// a chamfered lead-in at the rim.
+module phone_pocket() {
+    translate([0, case_d / 2 + bay_d / 2, pocket_floor])
+        rounded_prism(pocket_w, pocket_d, wall_h - pocket_floor + 1, 3);
+
+    translate([0, case_d / 2 + bay_d / 2, wall_h - bay_chamfer])
+        rounded_prism(pocket_w + 2 * bay_chamfer, pocket_d + 2 * bay_chamfer,
+                      bay_chamfer + 0.5, 3 + bay_chamfer);
 }
 
-// USB-C opening, extended through the phone rest when it is fitted.
+// Notch through the back wall of the bay, for a charging cable.
+module cable_slot_cut() {
+    translate([-slot_w / 2,
+               case_d / 2 + bay_d - bay_edge - bay_clear - 1,
+               pocket_floor - 1])
+        cube([slot_w, bay_edge + bay_clear + 2, wall_h - pocket_floor + 2]);
+}
+
+// USB-C opening, extended under the bay when it is fitted.
 module usb_slot() {
     translate([0, case_d / 2 + usb_depth / 2 - wall, usb_z])
         cube([usb_w, usb_depth, usb_h], center = true);
@@ -142,9 +149,12 @@ module usb_slot() {
 difference() {
     union() {
         case_body();
-        if (phone_rest) phone_rest_body();
+        if (phone_bay) bay_body();
     }
 
     if (usb_cutout) usb_slot();
-    if (phone_rest && cable_notch) cable_notch_cut();
+    if (phone_bay) {
+        phone_pocket();
+        if (cable_slot) cable_slot_cut();
+    }
 }
