@@ -8,3 +8,6 @@ reference/bee-write-back-cad/*.step
 
 # Render previews
 previews/
+
+# Local reference pack (buyer material, not published)
+reference/bee-write-back-docs/

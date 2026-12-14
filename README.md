@@ -1,42 +1,35 @@
 # Case
 
-3D-printable cases for **Planck-style** (ortholinear 4×12) keyboards.
+3D-printable cases for ortholinear keyboards.
 
-This is a workspace for building out case options — top and bottom shells, arms and other small parts — around a shared bottom shell. Nothing is redrawn from scratch: the shells are reused and stretched to fit, and `basic.scad` handles resizing the bottom shell.
+## Layout
 
-## Files
-
-| File | What it is |
+| Path | What it is |
 | --- | --- |
-| `basic-top.stl` | Basic top shell |
-| `basic-bottom.stl` | Basic bottom shell — also the input the script stretches |
-| `basic-bottom-modified.stl` | Bottom shell after the stretch / USB-C modification |
-| `full-top.stl` · `full-bottom.stl` | Larger (full-size) top and bottom shells |
-| `anti-rollback-arm.stl` | Small anti-rollback arm |
-| `basic.scad` | OpenSCAD source that stretches `basic-bottom.stl` in X/Y and cuts a USB-C opening |
-| `preonic-5x12.scad` | OpenSCAD source for a 5×12 (60-key) case in three parts — base, keyboard plate, phone faceplate — with a cable route from the keyboard to the phone |
+| `preonic-5x12.scad` | 5×12 (60-key) case — base, keyboard plate and faceplate |
+| `preonic-base.stl` · `preonic-plate.stl` · `preonic-face.stl` | Exported parts |
+| `legacy/` | Original shells for a different design, plus `basic.scad` which stretches them |
+| `reference/bee-write-back-cad/` | Third-party CAD from the Bee Write Back project, local only |
+| `reference/bee-write-back-docs/` | Chinese build reference for the same project, local only |
 
-## Resizing with OpenSCAD
+## 5×12 case (Preonic)
 
-`basic.scad` imports `basic-bottom.stl` and stretches it:
+A true 5×12 ortholinear grid: 60 keys at **19.05 mm** pitch, **14 × 14 mm** MX
+cutouts, a **228.6 × 95.25 mm** key field and a 5 mm bezel — a 238.6 × 105.25 mm
+keyboard plate. Every key is 1u.
 
-- **X:** material outside `±x_cutoff` is stretched by `scale_x`; the central band stays put.
-- **Y:** the inner band `|y| < y_cutoff` is stretched by `scale_y`; the outer bands are carried outward so everything stays flush.
-- **USB-C:** optional cutout on the `+Y` wall.
+It prints in three parts, following the Bee Write Back arrangement:
 
-Edit the parameters at the top of the file (they also expose a Customizer panel), then run:
+| Part | Size (mm) | Role |
+| --- | --- | --- |
+| `base` | 238.6 × 190.65 × 12.25 | Tray; phone rests on its floor, divider wall across the middle |
+| `plate` | 238.6 × 105.25 × 4.5 | Keyboard top; 60 switch cutouts, drops into the front of the tray |
+| `face` | 238.6 × 91.2 × 6.15 | Faceplate over the phone bay; window overlaps the phone's edges |
 
-```sh
-openscad -o out.stl basic.scad
-```
-
-Keep `basic-bottom.stl` alongside the `.scad` — it is imported by the script.
-
-## 5×12 case with phone bay
-
-`preonic-5x12.scad` is generated rather than stretched, and follows the Bee
-Write Back arrangement: a base tray, a keyboard plate that drops into its
-front, and a faceplate over the rear half that holds the phone.
+Details: a 12 × 6 mm opening in the divider for the keyboard cable, a
+**Ø56.4 × 1.6 mm seat** for an adhesive MagSafe ring, and a bay sized for an
+iPhone 13 (147.4 × 72.2 × 7.65 mm). Four **M2.5 × 12 mm button-head** screws
+hold the faceplate down.
 
 ```sh
 openscad -D 'part="base"'  -o base.stl  preonic-5x12.scad
@@ -44,15 +37,32 @@ openscad -D 'part="plate"' -o plate.stl preonic-5x12.scad
 openscad -D 'part="face"'  -o face.stl  preonic-5x12.scad
 ```
 
-The base has a divider wall between the keyboard and the phone bay with a
-12 x 6 mm opening at the phone's port height, so the keyboard cable passes
-straight through it. `cable_channel = true` swaps that for a groove across the
-faceplate instead.
+Leave `part` at `assembled` to preview the three together. Layout, bay, seat
+and screw sizes are all parameters at the top of the file.
 
-`ring_seat = true` sinks a 56.4 x 1.6 mm circular seat in the bay floor for an
-adhesive MagSafe ring; the phone then rests on the ring, so the tray rim is
-computed from floor + ring + phone thickness.
+Known gaps: no relief for the phone's camera bump, no PCB standoffs, and the
+keyboard plate is located by its skirt rather than screwed down.
 
-Leave `part` at `assembled` to preview the three together. The phone is
-`phone_w` × `phone_h` × `phone_t`; the faceplate's window overlaps its edges by
-`phone_lip` so the screen is held in once the screws are in.
+## Legacy shells
+
+`legacy/` holds the original parts: `basic-top`, `basic-bottom` (and a
+stretched/modified bottom), `full-top`, `full-bottom` and `anti-rollback-arm`.
+They are a different design — 194 × 92.6 mm, no switch cutouts — kept for
+reference only.
+
+`legacy/basic.scad` imports `basic-bottom.stl` and stretches it:
+
+- **X:** material outside `±x_cutoff` is stretched by `scale_x`; the central band stays put.
+- **Y:** the inner band `|y| < y_cutoff` is stretched by `scale_y`; the outer bands are carried outward so everything stays flush.
+- **USB-C:** optional cutout on the `+Y` wall.
+
+```sh
+cd legacy && openscad -o out.stl basic.scad
+```
+
+## Reference
+
+`reference/bee-write-back-cad/` holds the STEP assembly and print files from
+Simon Shimel's Bee Write Back, pinned to commit `dd7a18c`. Its own README
+records the provenance and how to refresh them. Upstream publishes no LICENSE,
+so the binary files and the docs pack are gitignored and stay local.
