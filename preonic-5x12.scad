@@ -10,8 +10,15 @@
 //
 // Built from scratch (the STLs in this repo are not 4x12: they contain no
 // switch cutouts and are 194 x 92.6 mm, which is 10 columns at 19.05 mm
-// pitch, not 12 — 12 columns need 228.6 mm). The case is a one-piece print:
-// hollow keyboard tray plus a solid deck behind it with the bay cut in.
+// pitch, not 12 — 12 columns need 228.6 mm). The case prints in two parts,
+// like the Bee Write Back base/faceplate: a base tray that everything sits
+// in, and a faceplate carrying the switch plate and the phone window, joined
+// with four M2.5 screws.
+//
+// Export the halves separately:
+//   openscad -D 'part="base"' -o base.stl preonic-5x12.scad
+//   openscad -D 'part="face"' -o face.stl preonic-5x12.scad
+// Drop "part" to preview the two halves assembled.
 //
 // The USB-C opening matches basic.scad: 9.5 mm wide, 9 mm high, in the back
 // (+Y) wall. From there the keyboard cable rises through the deck and runs
@@ -51,6 +58,14 @@ groove_w      = 5;      // channel width (fits a ~3-4 mm cable)
 groove_depth  = 5;      // cut down from the deck surface
 riser_w       = 12;     // opening above the keyboard's USB port
 
+/* [Split] */
+part        = "assembled";  // [assembled, base, face]
+screw_pilot = 2.2;           // M2.5 self-tapping
+screw_d     = 2.8;           // clearance in the faceplate
+head_d      = 6.0;           // counterbore
+counterbore = 2.0;
+screw_inset = 12;            // from the pocket edge
+
 /* [Phone bay] */
 phone_bay   = true;
 phone_w     = 160;     // across the case, landscape
@@ -58,8 +73,7 @@ phone_h     = 78;      // front to back
 phone_t     = 9;       // thickness; set to phone + case
 bay_clear   = 0.6;     // clearance per side
 bay_edge    = 6;       // deck around the pocket
-bay_proud   = 1.5;     // how far the phone sits above the deck
-bay_chamfer = 1.2;     // lead-in at the pocket rim
+phone_lip   = 1.5;     // faceplate overlap that retains the phone
 cable_slot  = false;   // optional notch through the back of the bay
 slot_w      = 14;
 
@@ -70,9 +84,17 @@ case_d = rows * pitch + 2 * bezel;
 bay_d        = phone_h + 2 * (bay_clear + bay_edge);
 pocket_w     = phone_w + 2 * bay_clear;
 pocket_d     = phone_h + 2 * bay_clear;
-pocket_floor = wall_h - (phone_t - bay_proud);
+// Phone face sits phone_lip below the deck, so the faceplate lip can overlap
+// its edges and hold it in.
+pocket_floor = wall_h - phone_t - phone_lip;
 
 usb_depth = wall + 2;
+
+// The split runs at the pocket floor, so the phone rests on the base and the
+// faceplate's window walls surround it.
+split_z = pocket_floor;
+
+big = 1000;
 
 if (phone_w + 2 * bay_clear > case_w - 2 * wall)
     echo("WARNING: the phone is wider than the case");
@@ -128,15 +150,22 @@ module bay_body() {
         cube([case_w, bay_d, wall_h]);
 }
 
-// Pocket for the phone: sunk so the face sits bay_proud above the deck, with
-// a chamfered lead-in at the rim.
+// Pocket for the phone: straight sides up to the faceplate lip, then a taper
+// that narrows over the phone's edges so the faceplate retains it.
 module phone_pocket() {
-    translate([0, case_d / 2 + bay_d / 2, pocket_floor])
-        rounded_prism(pocket_w, pocket_d, wall_h - pocket_floor + 1, 3);
+    cz  = case_d / 2 + bay_d / 2;
+    rim = wall_h - phone_lip;
 
-    translate([0, case_d / 2 + bay_d / 2, wall_h - bay_chamfer])
-        rounded_prism(pocket_w + 2 * bay_chamfer, pocket_d + 2 * bay_chamfer,
-                      bay_chamfer + 0.5, 3 + bay_chamfer);
+    translate([0, cz, pocket_floor])
+        rounded_prism(pocket_w, pocket_d, rim - pocket_floor + 0.05, 3);
+
+    hull() {
+        translate([0, cz, rim])
+            rounded_prism(pocket_w, pocket_d, 0.01, 3);
+        translate([0, cz, wall_h + 0.5])
+            rounded_prism(pocket_w - 2 * phone_lip, pocket_d - 2 * phone_lip,
+                          0.01, max(3 - phone_lip, 0.5));
+    }
 }
 
 // Notch through the back wall of the bay, for a charging cable.
@@ -179,16 +208,69 @@ module cable_channel_cuts() {
         cube([side_x - pocket_w / 2 + 1, groove_w, groove_depth + 1]);
 }
 
-difference() {
-    union() {
-        case_body();
-        if (phone_bay) bay_body();
-    }
+module full_case() {
+    difference() {
+        union() {
+            case_body();
+            if (phone_bay) bay_body();
+        }
 
-    if (usb_cutout) usb_slot();
-    if (phone_bay) {
-        phone_pocket();
-        if (cable_slot) cable_slot_cut();
-        if (cable_channel) cable_channel_cuts();
+        if (usb_cutout) usb_slot();
+        if (phone_bay) {
+            phone_pocket();
+            if (cable_slot) cable_slot_cut();
+            if (cable_channel) cable_channel_cuts();
+        }
     }
+}
+
+// --- Base / faceplate split ------------------------------------------------
+
+screw_x  = pocket_w / 2 + screw_inset;
+screw_y1 = case_d / 2 + screw_inset;
+screw_y2 = case_d / 2 + bay_d - screw_inset;
+
+module screw_xy() {
+    for (x = [-screw_x, screw_x], y = [screw_y1, screw_y2])
+        translate([x, y, 0]) children();
+}
+
+// The base: everything below the pocket floor, with pilot holes drilled down
+// into the solid deck.
+module base_part() {
+    difference() {
+        intersection() {
+            full_case();
+            translate([-big / 2, -big / 2, -big])
+                cube([big, big, split_z + big]);
+        }
+        screw_xy()
+            translate([0, 0, 1])
+                cylinder(d = screw_pilot, h = split_z - 1);
+    }
+}
+
+// The faceplate: everything above the pocket floor, with clearance holes and
+// counterbores for the screws.
+module face_part() {
+    difference() {
+        intersection() {
+            full_case();
+            translate([-big / 2, -big / 2, split_z])
+                cube([big, big, big]);
+        }
+        screw_xy() {
+            translate([0, 0, split_z - 1])
+                cylinder(d = screw_d, h = wall_h - split_z + 3);
+            translate([0, 0, wall_h - counterbore])
+                cylinder(d = head_d, h = counterbore + 1);
+        }
+    }
+}
+
+if (part == "base") base_part();
+else if (part == "face") face_part();
+else {
+    base_part();
+    face_part();
 }
