@@ -184,9 +184,9 @@ module phone_window() {
             rounded_prism(pocket_w - 2 * phone_lip, pocket_d - 2 * phone_lip,
                           0.01, max(3 - phone_lip, 0.5));
     }
-    translate([0, bay_cy, base_h + phone_lip])
+    translate([0, bay_cy, base_h + phone_lip - 0.01])
         rounded_prism(pocket_w - 2 * phone_lip, pocket_d - 2 * phone_lip,
-                      5.5, max(3 - phone_lip, 0.5));
+                      5.52, max(3 - phone_lip, 0.5));
 }
 
 // Groove carrying the keyboard cable to the phone's right edge.

@@ -5,3 +5,6 @@
 reference/bee-write-back-cad/*.stl
 reference/bee-write-back-cad/*.3mf
 reference/bee-write-back-cad/*.step
+
+# Render previews
+previews/
