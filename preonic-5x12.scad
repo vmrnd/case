@@ -32,11 +32,15 @@ pitch       = 19.05;
 switch_hole = 14.0;
 switch_r    = 0.8;
 
+/* [MagSafe ring seat] */
+ring_seat  = true;
+ring_od    = 56.4;   // seat diameter (Apple ring is ~56 mm)
+ring_depth = 1.6;    // ring thickness
+
 /* [Case] */
 bezel     = 5;
 wall      = 3;
 floor_th  = 3;
-base_h    = 12;     // tray rim = floor + phone thickness
 top_h     = 18.4;   // overall height
 plate_th  = 1.5;    // keyboard plate
 skirt_h   = 3;      // registration skirt on plate and face
@@ -45,9 +49,9 @@ clear     = 0.3;    // skirt clearance
 corner_r  = 6;
 
 /* [Phone bay] */
-phone_w    = 160;
-phone_h    = 78;
-phone_t    = 9;
+phone_w    = 147.4;  // iPhone 13 = 146.7 + 0.7
+phone_h    = 72.2;   // iPhone 13 = 71.5 + 0.7
+phone_t    = 7.65;
 bay_clear  = 0.6;   // per side
 bay_edge   = 6;     // frame around the window
 phone_lip  = 1.5;   // faceplate overlap holding the phone
@@ -56,7 +60,7 @@ phone_lip  = 1.5;   // faceplate overlap holding the phone
 divider_wall = true;   // wall between keyboard and phone bay
 wall_hole_w  = 12;     // USB-C cable opening, centred
 wall_hole_h  = 6;
-wall_hole_z  = floor_th + phone_t / 2;  // phone port height
+wall_hole_z  = floor_th + (ring_seat ? ring_depth : 0) + phone_t / 2;
 
 /* [Cable route] */
 cable_channel = false;  // over-the-top groove (off: cable uses the wall hole)
@@ -85,6 +89,10 @@ key_cy    = -D / 2 + key_d / 2;    // keyboard centre
 
 pocket_w = phone_w + 2 * bay_clear;
 pocket_d = phone_h + 2 * bay_clear;
+
+// The phone sits on the ring, so the rim lands at its face.
+seat_d = ring_seat ? ring_depth : 0;
+base_h = floor_th + seat_d + phone_t;
 
 skirt_w = W - 2 * (wall + clear);
 r_skirt = max(corner_r - wall - clear, 0.5);
@@ -162,6 +170,10 @@ module base_part() {
         if (divider_wall)
             translate([-wall_hole_w / 2, bay_front - wall - 1, wall_hole_z - wall_hole_h / 2])
                 cube([wall_hole_w, wall + 2, wall_hole_h]);
+        // shallow seat for an adhesive MagSafe ring, sunk into the floor
+        if (ring_seat)
+            translate([0, bay_cy, floor_th - ring_depth])
+                cylinder(d = ring_od, h = ring_depth + 0.01);
     }
 }
 

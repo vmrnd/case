@@ -49,6 +49,10 @@ The base has a divider wall between the keyboard and the phone bay with a
 straight through it. `cable_channel = true` swaps that for a groove across the
 faceplate instead.
 
+`ring_seat = true` sinks a 56.4 x 1.6 mm circular seat in the bay floor for an
+adhesive MagSafe ring; the phone then rests on the ring, so the tray rim is
+computed from floor + ring + phone thickness.
+
 Leave `part` at `assembled` to preview the three together. The phone is
 `phone_w` × `phone_h` × `phone_t`; the faceplate's window overlaps its edges by
 `phone_lip` so the screen is held in once the screws are in.
