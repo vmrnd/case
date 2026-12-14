@@ -12,9 +12,10 @@
 // The face is a separate half, as in the reference: the keyboard's top is the
 // plate, not the lid.
 //
-// The phone cable leaves the keyboard at the plate's back edge, rises through
-// the notch there, runs along the face's front rim and up the right-hand side
-// into the phone's port.
+// A divider wall separates the keyboard from the phone bay, with a centred
+// opening at the phone's port height, so a short cable runs straight from the
+// keyboard's USB-C port through the wall into the phone. Setting
+// cable_channel = true instead routes the cable over the faceplate's top.
 //
 // Overall 238.6 x 196.45 x 18.4 mm. Export the parts separately:
 //   openscad -D 'part="base"'  -o base.stl  preonic-5x12.scad
@@ -51,8 +52,14 @@ bay_clear  = 0.6;   // per side
 bay_edge   = 6;     // frame around the window
 phone_lip  = 1.5;   // faceplate overlap holding the phone
 
+/* [Divider wall] */
+divider_wall = true;   // wall between keyboard and phone bay
+wall_hole_w  = 12;     // USB-C cable opening, centred
+wall_hole_h  = 6;
+wall_hole_z  = floor_th + phone_t / 2;  // phone port height
+
 /* [Cable route] */
-cable_channel = true;
+cable_channel = false;  // over-the-top groove (off: cable uses the wall hole)
 groove_w      = 5;
 groove_depth  = 5;
 riser_w       = 12;
@@ -142,11 +149,19 @@ module base_part() {
             screw_xy()
                 translate([0, 0, floor_th])
                     cylinder(d = boss_d, h = base_h - floor_th);
+            // divider between the keyboard and the phone bay
+            if (divider_wall)
+                translate([-(W - 2 * wall) / 2, bay_front - wall, floor_th])
+                    cube([W - 2 * wall, wall, base_h - floor_th]);
         }
         // pilot holes
         screw_xy()
             translate([0, 0, base_h - 8])
                 cylinder(d = screw_pilot, h = 9);
+        // USB-C cable opening through the divider
+        if (divider_wall)
+            translate([-wall_hole_w / 2, bay_front - wall - 1, wall_hole_z - wall_hole_h / 2])
+                cube([wall_hole_w, wall + 2, wall_hole_h]);
     }
 }
 
@@ -167,8 +182,9 @@ module plate_part() {
             translate([0, 0, base_h - 0.5])
                 rounded_square(switch_hole, switch_r, plate_th + 1);
         // notch in the back edge: the keyboard cable comes up here
-        translate([-riser_w / 2, 0, base_h - 1])
-            cube([riser_w, bay_front + 2, plate_th + 2]);
+        if (cable_channel)
+            translate([-riser_w / 2, 0, base_h - 1])
+                cube([riser_w, bay_front + 2, plate_th + 2]);
     }
 }
 

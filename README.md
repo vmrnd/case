@@ -44,6 +44,11 @@ openscad -D 'part="plate"' -o plate.stl preonic-5x12.scad
 openscad -D 'part="face"'  -o face.stl  preonic-5x12.scad
 ```
 
+The base has a divider wall between the keyboard and the phone bay with a
+12 x 6 mm opening at the phone's port height, so the keyboard cable passes
+straight through it. `cable_channel = true` swaps that for a groove across the
+faceplate instead.
+
 Leave `part` at `assembled` to preview the three together. The phone is
 `phone_w` × `phone_h` × `phone_t`; the faceplate's window overlaps its edges by
 `phone_lip` so the screen is held in once the screws are in.
