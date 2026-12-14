@@ -14,8 +14,9 @@
 // hollow keyboard tray plus a solid deck behind it with the bay cut in.
 //
 // The USB-C opening matches basic.scad: 9.5 mm wide, 9 mm high, in the back
-// (+Y) wall. With the bay fitted the opening continues as a tunnel under the
-// bay floor, so the keyboard cable still exits at the back.
+// (+Y) wall. From there the keyboard cable rises through the deck and runs
+// in an open groove to the right-hand side of the phone bay, so a short cable
+// plugs straight into the phone's port while it sits in the pocket.
 //
 // Command line:
 //   openscad -o preonic-5x12.stl preonic-5x12.scad
@@ -44,6 +45,12 @@ usb_w      = 9.5;      // width, from basic.scad
 usb_h      = 9;        // effective height, from basic.scad
 usb_z      = 5;        // centre height above the floor
 
+/* [Cable route] */
+cable_channel = true;   // groove from the keyboard's USB to the phone
+groove_w      = 5;      // channel width (fits a ~3-4 mm cable)
+groove_depth  = 5;      // cut down from the deck surface
+riser_w       = 12;     // opening above the keyboard's USB port
+
 /* [Phone bay] */
 phone_bay   = true;
 phone_w     = 160;     // across the case, landscape
@@ -53,7 +60,7 @@ bay_clear   = 0.6;     // clearance per side
 bay_edge    = 6;       // deck around the pocket
 bay_proud   = 1.5;     // how far the phone sits above the deck
 bay_chamfer = 1.2;     // lead-in at the pocket rim
-cable_slot  = true;    // notch through the back of the bay
+cable_slot  = false;   // optional notch through the back of the bay
 slot_w      = 14;
 
 case_w = cols * pitch + 2 * bezel;
@@ -65,7 +72,7 @@ pocket_w     = phone_w + 2 * bay_clear;
 pocket_d     = phone_h + 2 * bay_clear;
 pocket_floor = wall_h - (phone_t - bay_proud);
 
-usb_depth = phone_bay ? bay_d + wall + 2 : wall + 2;
+usb_depth = wall + 2;
 
 if (phone_w + 2 * bay_clear > case_w - 2 * wall)
     echo("WARNING: the phone is wider than the case");
@@ -140,10 +147,36 @@ module cable_slot_cut() {
         cube([slot_w, bay_edge + bay_clear + 2, wall_h - pocket_floor + 2]);
 }
 
-// USB-C opening, extended under the bay when it is fitted.
+// USB-C opening in the keyboard's back wall.
 module usb_slot() {
     translate([0, case_d / 2 + usb_depth / 2 - wall, usb_z])
         cube([usb_w, usb_depth, usb_h], center = true);
+}
+
+// Route for the keyboard cable: a riser from the USB port up through the
+// deck's front rim, then a groove along the rim and up the right-hand side
+// of the bay, ending at the phone's right edge so the plug reaches the port.
+module cable_channel_cuts() {
+    rim_y  = case_d / 2 + (bay_edge + bay_clear) / 2;  // centre of the front rim
+    side_x = pocket_w / 2 + 1 + groove_w / 2;          // clear of the pocket
+    mid_y  = case_d / 2 + bay_d / 2;                   // along the phone's edge
+    z0     = wall_h - groove_depth;
+
+    // Riser: opens the keyboard's USB through the top of the deck's front rim.
+    translate([-riser_w / 2, case_d / 2 - wall - 1, 0])
+        cube([riser_w, wall + (bay_edge + bay_clear) / 2 + 2, wall_h + 1]);
+
+    // Along the front rim, from the riser to the right-hand side.
+    translate([0, rim_y - groove_w / 2, z0])
+        cube([side_x, groove_w, groove_depth + 1]);
+
+    // Up the right-hand side of the bay.
+    translate([side_x - groove_w / 2, rim_y - groove_w / 2, z0])
+        cube([groove_w, mid_y - rim_y + groove_w / 2, groove_depth + 1]);
+
+    // Into the pocket, at the middle of the phone's right edge.
+    translate([pocket_w / 2 - 1, mid_y - groove_w / 2, z0])
+        cube([side_x - pocket_w / 2 + 1, groove_w, groove_depth + 1]);
 }
 
 difference() {
@@ -156,5 +189,6 @@ difference() {
     if (phone_bay) {
         phone_pocket();
         if (cable_slot) cable_slot_cut();
+        if (cable_channel) cable_channel_cuts();
     }
 }

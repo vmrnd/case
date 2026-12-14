@@ -14,7 +14,7 @@ This is a workspace for building out case options — top and bottom shells, arm
 | `full-top.stl` · `full-bottom.stl` | Larger (full-size) top and bottom shells |
 | `anti-rollback-arm.stl` | Small anti-rollback arm |
 | `basic.scad` | OpenSCAD source that stretches `basic-bottom.stl` in X/Y and cuts a USB-C opening |
-| `preonic-5x12.scad` | OpenSCAD source for a 5×12 (60-key) case: switch cutouts, USB-C slot, optional recessed phone bay |
+| `preonic-5x12.scad` | OpenSCAD source for a 5×12 (60-key) case: switch cutouts, USB-C slot, recessed phone bay and cable route |
 
 ## Resizing with OpenSCAD
 
