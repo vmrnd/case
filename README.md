@@ -25,7 +25,7 @@ It prints in three parts, following the Bee Write Back arrangement:
 | --- | --- | --- |
 | `base` | 238.6 × 190.65 × 12.25 | Tray; phone rests on its floor, divider wall across the middle |
 | `plate` | 238.6 × 105.25 × 4.5 | Keyboard top; 60 switch cutouts, drops into the front of the tray |
-| `face` | 238.6 × 91.2 × 6.15 | Faceplate over the phone bay; window overlaps the phone's edges |
+| `face` | 238.6 × 85.4 × 9.15 | Faceplate over the phone bay; window overlaps the phone's edges |
 
 Details: a 12 × 6 mm opening in the divider for the keyboard cable, a
 **Ø56.4 × 1.6 mm seat** for an adhesive MagSafe ring, and a bay sized for an
