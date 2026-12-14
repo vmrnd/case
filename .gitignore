@@ -1,2 +1,7 @@
 # macOS
 .DS_Store
+
+# Third-party CAD, kept locally only (upstream has no license)
+reference/bee-write-back-cad/*.stl
+reference/bee-write-back-cad/*.3mf
+reference/bee-write-back-cad/*.step
