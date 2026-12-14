@@ -7,7 +7,8 @@
 | Path | What it is |
 | --- | --- |
 | `preonic-5x12.scad` | 5×12 (60-key) case — base, keyboard plate and faceplate |
-| `preonic-base.stl` · `preonic-plate.stl` · `preonic-face.stl` | Exported parts |
+| `preonic-base.stl` · `preonic-plate.stl` · `preonic-face.stl` | Exported parts, in assembly orientation |
+| `preonic-plate-print.stl` · `preonic-face-print.stl` | The same two parts already flipped to print flat on the bed |
 | `legacy/` | Original shells for a different design, plus `basic.scad` which stretches them |
 | `reference/bee-write-back-cad/` | Third-party CAD from the Bee Write Back project, local only |
 | `reference/bee-write-back-docs/` | Chinese build reference for the same project, local only |
@@ -42,6 +43,16 @@ and screw sizes are all parameters at the top of the file.
 
 Known gaps: no relief for the phone's camera bump, no PCB standoffs, and the
 keyboard plate is located by its skirt rather than screwed down.
+
+### Printing
+
+Send the shop `preonic-base.stl` (as-is), `preonic-plate-print.stl` and
+`preonic-face-print.stl` (already flipped). Printed in assembly orientation the
+plate's panel and the face's body would be 200 mm bridges; face-down they are
+solid on the bed and everything else is a vertical wall, so **no supports**.
+
+PLA+ or PETG, 0.2 mm layers, 3 perimeters, 15–20 % infill, no scaling. The base
+is 238.6 × 190.65 mm, so the bed needs to be at least 250 × 210.
 
 ## Legacy shells
 
